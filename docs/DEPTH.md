@@ -8,7 +8,7 @@
 
 | 模块 | 工作内容 | 入口 | 核心文件 | 测试 |
 | --- | --- | --- | --- | --- |
-| M1 等级发布簿 | 等级发布簿 | `/api/grades/resolve` | `src/timber_grades/grade_revisions/contracts.py` `src/timber_grades/grade_revisions/index_storage.py` `src/timber_grades/grade_revisions/service.py` | `tests/test_grade_revisions.py` |
+| M1 等级发布簿 | 等级发布簿 | `/api/grades/resolve` | `src/timber_grades/grade_revisions/contracts.py` `src/timber_grades/grade_revisions/index_storage.py` `src/timber_grades/grade_revisions/service.py` `src/timber_grades/grade_revisions/adjudication.py` | `tests/test_grade_revisions.py` `tests/test_revision_scope.py` |
 | M2 材种拼写纠正 | 材种拼写纠正 | `/api/grades/resolve` | `src/timber_grades/species_spellings/contracts.py` `src/timber_grades/species_spellings/formulation.py` `src/timber_grades/species_spellings/service.py` | `tests/test_species_spellings.py` |
 | M3 等级结构索引 | 等级结构索引 | `/api/grades/resolve` | `src/timber_grades/mill_grade_index/contracts.py` `src/timber_grades/mill_grade_index/matching.py` `src/timber_grades/mill_grade_index/service.py` | `tests/test_mill_grade_index.py` |
 | M4 等级与规格核验 | 等级与规格核验 | `/api/grades/resolve` | `src/timber_grades/strength_standards/contracts.py` `src/timber_grades/strength_standards/conditions.py` `src/timber_grades/strength_standards/service.py` | `tests/test_strength_standards.py` |
@@ -27,3 +27,6 @@
 | TRAP-42 | 观察数据发生在请求以后 | 未来记录抬高线上值 | 观测和接收时间同时对齐 | `src/timber_grades/moisture_readings/observations.py` | `tests/test_moisture_readings.py::TestOperationalSignals::test_invalid_source_clock_is_excluded` |
 | TRAP-32 | 无效排序数值 | NaN 破坏顺序和 JSON | 在排序前拦截非有限值 | `src/timber_grades/lot_tradeoffs/selection.py` | `tests/test_lot_tradeoffs.py::TestLiveSelection::test_irrelevant_numeric_outlier_does_not_propagate` |
 | TRAP-19 | 异常发布中的业务前置条件 | 按正常流程继续下发项目 | 输出领域兜底或对应经核验的备用估算 | `src/timber_grades/verified_grades/receipt.py` | `tests/test_verified_grades.py::TestIssuedResult::test_malformed_input_yields_an_auditable_fallback` |
+| TRAP-61 | 同旧版起笔的并发改稿 | 一刀切拒绝第二稿，丢失互不影响的修订 | 变更域不重叠时自动变基合并，重叠才 stale-base | `src/timber_grades/grade_revisions/service.py` `src/timber_grades/grade_revisions/adjudication.py` | `tests/test_revision_scope.py::TestConcurrentDisjointDraftsMerge` |
+| TRAP-62 | 已下架批次借旧目录开新单 | 历史版原样放行死批次 | 当前版下架状态对历史检索做新单掩码并记原因 | `src/timber_grades/grade_revisions/adjudication.py` `src/timber_grades/portal.py` | `tests/test_revision_scope.py::TestDelistedBatchBlocksHistoricalReceipt` |
+| TRAP-63 | 别名改指后补货稿登记旧等级 | 整稿退回耽误同稿批次，或照发导致料签查错等级 | 逐行裁定：冲突行扣下留痕，安全行随同一版本生效 | `src/timber_grades/grade_revisions/adjudication.py` `src/timber_grades/grade_revisions/service.py` | `tests/test_revision_scope.py::TestAliasDriftAdjudicatesDraftScope` |

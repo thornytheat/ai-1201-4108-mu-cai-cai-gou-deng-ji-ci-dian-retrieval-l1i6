@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 
 from ..contracts import Rejected, encode, identifier, integer, object_value, words
@@ -12,11 +12,14 @@ class PlywoodGradeAmendment:
     withdrawals: tuple[str, ...]
     revocations: tuple[str, ...]
     panel_rules: dict
+    extra: dict = field(default_factory=dict)
 
     @classmethod
     def from_body(cls, panel_request_body):
         panel_request_body = object_value(panel_request_body, 'publication')
-        unknown = panel_request_body.keys() - {'base', 'operation_id', 'upsert', 'remove', 'ban', 'settings'}
+        allowed = {'base', 'operation_id', 'upsert', 'remove', 'ban', 'settings',
+                   'mill_aliases', 'mill_grade_aliases', 'alias_bindings', 'adjudication'}
+        unknown = panel_request_body.keys() - allowed
         if unknown:
             raise Rejected('unknown-fields', 'unsupported publication fields: ' + ', '.join(sorted(unknown)))
         plywood_grade_records = panel_request_body.get('upsert', [])
@@ -38,8 +41,12 @@ class PlywoodGradeAmendment:
         for plywood_grade in plywood_grade_records:
             if any(key.startswith('_') for key in plywood_grade):
                 raise Rejected('invalid-rows', 'internal row fields are reserved')
+        extra = {}
+        for extra_key in ('mill_aliases', 'mill_grade_aliases', 'alias_bindings', 'adjudication'):
+            if extra_key in panel_request_body:
+                extra[extra_key] = object_value(panel_request_body[extra_key], extra_key)
         return cls(integer(panel_request_body.get('base'), 'base'), identifier(panel_request_body.get('operation_id'), 'operation_id'),
-                   tuple(plywood_grade_records), withdrawn, banned, panel_rules)
+                   tuple(plywood_grade_records), withdrawn, banned, panel_rules, extra)
 
 
 def panel_fingerprint(value):

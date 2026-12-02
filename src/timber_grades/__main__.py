@@ -6,6 +6,7 @@ import sys
 
 from .contracts import PlywoodGradeReader, decode, Rejected
 from .portal import PANEL_EXPOSURE_ENABLED, PlywoodGradeDesk, TITLE
+from .scope_demo import run_scope_demo
 from .server import make_server, routes
 
 SAMPLE = 'sample_data/field_catalog.json'
@@ -27,6 +28,11 @@ def demo(name):
     return dict(panel_initial=origin, normal=prior_panel_receipt, incident=updated, degraded=during, rollback=restore, recovered=after)
 
 
+def _run_scope_demo():
+    with TemporaryDirectory(prefix='timber-scope-') as folder:
+        return run_scope_demo(Path(folder))
+
+
 def application(parser):
     parser.add_argument('--db', default=DEFAULT_DIR)
     parser.add_argument('--subject', default='local-reader')
@@ -36,9 +42,13 @@ def application(parser):
         command = commands.add_parser(name)
         command.add_argument('--sample', default=SAMPLE)
         command.set_defaults(handle=callback)
-    endpoints = {'health': lambda args: PlywoodGradeDesk(args.db).health(), 'routes': lambda args: routes()}
+    endpoints = {'health': lambda args: PlywoodGradeDesk(args.db).health(),
+                 'routes': lambda args: routes(),
+                 'releases': lambda args: PlywoodGradeDesk(args.db).panel_registry.ledger()}
     for name, callback in endpoints.items():
         commands.add_parser(name).set_defaults(handle=callback)
+    scope_command = commands.add_parser('scope-demo')
+    scope_command.set_defaults(handle=lambda args: _run_scope_demo())
     for name in ('request', 'publish', 'rollback', 'exposure'):
         if name == 'exposure' and not PANEL_EXPOSURE_ENABLED:
             continue

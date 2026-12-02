@@ -23,6 +23,8 @@ def write_verified_grades(panel_edition, panel_query, panel_options, screened, p
     action = handoff_note(panel_edition, panel_query, panel_docket.items, panel_response['reasons'])
     if action:
         panel_response['handoff'] = action
+    if panel_query.mill_alias_resolution:
+        panel_response['mill_alias_resolution'] = panel_query.mill_alias_resolution
     panel_response.update(panel_release_consistency(panel_docket.items, panel_edition.panel_edition_id))
     panel_receipt_body = {field: value for field, value in panel_response.items() if field != 'request_id'}
     panel_response['receipt'] = sha256(encode(panel_receipt_body).encode()).hexdigest()[:24]

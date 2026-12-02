@@ -10,12 +10,14 @@
 
 ```sh
 PYTHONPATH=src python3 -m timber_grades demo
+PYTHONPATH=src python3 -m timber_grades scope-demo
 PYTHONPATH=src python3 -m timber_grades seed
 PYTHONPATH=src python3 -m timber_grades request sample_data/request.json
+PYTHONPATH=src python3 -m timber_grades --db var/catalog.sqlite releases
 PYTHONPATH=src python3 -m unittest
 ```
 
-`demo` 单次输出正常请求、增量变更、异常结果和回滚结果，使用临时目录。演示查询为 `birhc plywood`。检验证明不全或额定强度无法解析时，建议复核厂标。
+`demo` 单次输出正常请求、增量变更、异常结果和回滚结果，使用临时目录。演示查询为 `birhc plywood`。检验证明不全或额定强度无法解析时，建议复核厂标。`scope-demo` 演练并发合并、旧目录下架掩码、回执幂等与厂标别名改指后的逐行生效范围裁定，说明见 [docs/REVISION-SCOPE.md](docs/REVISION-SCOPE.md)。
 
 容器启动后可查看服务状态及当前发布版。
 
@@ -32,6 +34,7 @@ curl -sf http://127.0.0.1:18207/api/grades/resolve \
 ## 使用说明
 
 - [接口、数据和发布约定](docs/SPEC.md)
+- [发布稿生效范围裁定](docs/REVISION-SCOPE.md)
 - [业务模块与边界操作](docs/DEPTH.md)
 - [实际演练步骤](docs/OPERATIONS.md)
 - [维护时的隐私与权限约定](docs/ACCESS.md)

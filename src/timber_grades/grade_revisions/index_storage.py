@@ -25,6 +25,12 @@ CREATE TABLE IF NOT EXISTS issued (
   request TEXT PRIMARY KEY, principal TEXT NOT NULL, content TEXT NOT NULL,
   evaluated_head INTEGER NOT NULL, statement TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS publication_decisions (
+  operation TEXT NOT NULL, object_key TEXT NOT NULL,
+  decision TEXT NOT NULL, code TEXT NOT NULL, detail TEXT NOT NULL,
+  recorded_at INTEGER NOT NULL,
+  PRIMARY KEY (operation, object_key)
+) WITHOUT ROWID;
 INSERT OR IGNORE INTO releases VALUES (0, NULL, '{}');
 """
 

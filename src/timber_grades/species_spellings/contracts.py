@@ -24,6 +24,7 @@ class YardOrderProfileQuery:
     followup: bool = False
     write_verified_grades: str | None = None
     panel_constraints: dict[str, float] = field(default_factory=dict)
+    mill_alias_resolution: dict | None = None
 
 
 @dataclass

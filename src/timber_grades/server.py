@@ -10,6 +10,7 @@ from .contracts import PlywoodGradeReader, Rejected, decode, encode, identifier,
 from .portal import PANEL_LOOKUP, PANEL_EXPOSURE_ENABLED
 
 PANEL_PUBLISH, PANEL_REVERT, EXPOSURE_PATH = '/api/releases', '/api/rollbacks', '/api/exposures'
+PANEL_LEDGER = '/api/releases'
 
 
 class Credentials:
@@ -50,7 +51,7 @@ def routes():
     writer = [PANEL_PUBLISH, PANEL_REVERT]
     if PANEL_EXPOSURE_ENABLED:
         writer += [EXPOSURE_PATH]
-    return {'GET': ['/healthz', '/routes'], 'POST': [PANEL_LOOKUP, *writer]}
+    return {'GET': ['/healthz', '/routes', PANEL_LEDGER], 'POST': [PANEL_LOOKUP, *writer]}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -111,7 +112,11 @@ class Handler(BaseHTTPRequestHandler):
             self.render(dict(error='database-busy', message='Retry with the previous operation identifier'), 503)
 
     def do_GET(self):
-        self.panel_response({'/healthz': lambda _: self.engine.health(), '/routes': lambda _: {'routes': routes()}})
+        self.panel_response({
+            '/healthz': lambda _: self.engine.health(),
+            '/routes': lambda _: {'routes': routes()},
+            PANEL_LEDGER: lambda _: self.engine.panel_registry.ledger(),
+        })
 
     def do_POST(self):
         actions = {PANEL_LOOKUP: lambda reader: self.engine.search(self.panel_request_body(), reader)}
